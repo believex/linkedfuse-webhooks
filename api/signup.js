@@ -53,17 +53,20 @@ export default async function handler(req, res) {
     );
     if (!beehiivResponse.ok) throw new Error(`Beehiiv subscription failed (${beehiivResponse.status})`);
 
-    // 3. Welcome email with the access token
+    // 3. Welcome email with the download link and access token
+    const DOWNLOAD_URL = 'https://downloads.linkedfuse.com/LinkedFuse-Setup.exe'; // always the latest release
     const resend = new Resend(process.env.RESEND_API_KEY);
     const { error: sendError } = await resend.emails.send({
       from: 'LinkedFuse <noreply@mail.linkedfuse.com>',
       to: email,
-      subject: 'Welcome to LinkedFuse - Your Access Token',
+      subject: 'Welcome to LinkedFuse - Download and Access Token',
       html: `
         <h2>Welcome ${escapeHtml(firstName)}!</h2>
         <p>Your LinkedFuse account has been created.</p>
+        <p><a href="${DOWNLOAD_URL}"><strong>Download LinkedFuse for Windows</strong></a></p>
         <p><strong>Your Access Token:</strong> ${authData.user.id}</p>
-        <p>Please save this email for when the software is ready, you'll need this token for access. We will be in touch again with instructions once your early access to LinkedFuse is ready.</p>
+        <p>Install LinkedFuse, then sign in with this email address and your access token. Please keep this email, you'll need the token again.</p>
+        <p>If Windows shows a warning when you open the file, click <em>More info</em>, then <em>Run anyway</em>.</p>
       `,
     });
     if (sendError) throw new Error(`Resend failed: ${sendError.message}`);
