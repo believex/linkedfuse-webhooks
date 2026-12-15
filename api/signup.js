@@ -71,6 +71,18 @@ export default async function handler(req, res) {
     });
     if (sendError) throw new Error(`Resend failed: ${sendError.message}`);
 
+    // 4. Tell the owner about the new signup. Best effort: never affects the signup itself.
+    try {
+      await resend.emails.send({
+        from: 'LinkedFuse <noreply@mail.linkedfuse.com>',
+        to: 'mail@linkedfuse.com',
+        subject: 'New LinkedFuse signup',
+        html: `<p>New signup: <strong>${escapeHtml(email)}</strong>${firstName ? ` (${escapeHtml(firstName)})` : ''}</p><p>${new Date().toISOString()}</p>`,
+      });
+    } catch (e) {
+      console.error('Signup alert failed:', e.message);
+    }
+
     return res.status(200).json({ success: true, message: 'Signup successful' });
   } catch (error) {
     console.error('Signup error:', error.message);
